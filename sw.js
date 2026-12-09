@@ -1,6 +1,6 @@
 // Network-first for pages (so updates arrive when online), cache fallback when offline.
 // Chart tiles live in their own cache (sm-tiles) that survives app updates.
-const CACHE='vhf-v48';
+const CACHE='vhf-v49';
 const TILES='sm-tiles';
 const REGS='sm-regs';
 const FILES=['./','./index.html','./sim.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./robots.txt','./lib/leaflet.js','./lib/leaflet.css','./lib/maplibre-gl.js','./lib/maplibre-gl.css','./data/timezones.json','./lib/pdfjs/pdf.min.mjs','./lib/pdfjs/pdf.worker.min.mjs'];
@@ -19,7 +19,7 @@ self.addEventListener('fetch',e=>{
     e.respondWith(fetch(req).then(r=>putTile(req,r)).catch(()=>caches.open(TILES).then(c=>c.match(req.url)).then(hit=>hit||new Response('',{status:504}))));
     return;
   }
-  if(url.pathname.includes('/regs/')){ // official texts: saved copies in sm-regs; index.json network-first
+  if(url.pathname.includes('/regs/')||url.pathname.includes('/manuals/')){ // official texts: saved copies in sm-regs; index.json network-first
     if(url.pathname.endsWith('.json')){e.respondWith(fetch(req,{cache:'no-store'}).catch(()=>caches.open(REGS).then(c=>c.match(req.url)).then(h=>h||new Response('[]',{headers:{'Content-Type':'application/json'}}))));return}
     e.respondWith(caches.open(REGS).then(c=>c.match(req.url)).then(h=>h||fetch(req)));return;
   }

@@ -962,6 +962,10 @@ ol.kl{columns:2;column-gap:28px;font-size:14px;padding-left:22px}
 </div>
 <p class="srcs">Based on IHO INT 1 / Kaart 1 (Dienst der Hydrografie), ANWB / Varen doe je Samen inland chart legend and SkipperManual KVB 2 §7.1. Symbols redrawn; always check your own chart edition and Kaart 1 for details.</p></div>
 
+<div class="panel sec" id="plotter-manuals"><h2>Chartplotter manuals: Garmin ECHOMAP UHD2 <span class="lx nbv nlt" lang="nl" data-l="nl">(handleidingen kaartplotter)</span></h2>
+<p>Manuals for the Garmin ECHOMAP UHD2 5x/7x on board (Dutch edition). Tap a title to read it in the app and search it; <b>Save offline</b> keeps it on this phone.</p>
+<div id="man-list"><p class="muted">Loading…</p></div>
+<p class="srcs">Source: Garmin, garmin.com/manuals/echomapUHD2 (gebruikershandleiding v14, september 2026; installatie-instructies v4, december 2025). Check there for a newer edition after a software update.</p></div>
 </div>
 </section>
 <!-- ============ REFERENCE ============ -->
@@ -5451,6 +5455,7 @@ function updDoc(){const el=document.getElementById("reg-doc");if(!el)return;cons
 document.getElementById("reg-doc")?.addEventListener("click",e=>{e.preventDefault();const it=items.find(x=>x.id===DOCMAP[curReg()]);if(it&&it.file)openPdf(it.file,it.title);else if(window.smGoTo)smGoTo("regs-lib")});
 document.getElementById("reg-pick")?.addEventListener("click",()=>setTimeout(updDoc,0));
 {const h=window.smRegMapHl;window.smRegMapHl=r=>{if(h)h(r);setTimeout(updDoc,0)}}
+window.smOpenPdf=openPdf;
 window.smOpenReg=id=>{const it=items.find(x=>x.id===id);if(it&&it.file)openPdf(it.file,it.title);else if(window.smGoTo)smGoTo("regs-lib")};
 }
 </script>
@@ -5459,4 +5464,18 @@ function f(){const t=q.value.trim().toLowerCase();R.querySelectorAll(".sg").forE
 R.querySelectorAll(".sg-grid").forEach(g=>{const none=!g.querySelector(".sg:not(.hide)");g.classList.toggle("hide",none);const h=R.querySelector(`.sg-h[data-c="${g.dataset.c}"]`);if(h)h.classList.toggle("hide",none)})}
 q.addEventListener("input",f);cs.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.c;cs.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));f()})}
 smFilter("bpr-signs","sg-q","sg-cat");smFilter("chart-symbols","cs-q","cs-cat");</script>
-<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script></body></html>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script><script>
+(()=>{const L=document.getElementById("man-list");if(!L)return;
+const RC="sm-regs",base=new URL("./",location.href).href;
+const M=[{f:"manuals/echomap-uhd2-handleiding.pdf",t:"ECHOMAP UHD2 5x/7x — Gebruikershandleiding",n:"74 p. Charts, Navionics+ activation via ActiveCaptain, routes, Auto Guidance, sonar, alarms, Wi-Fi, updates.",b:6440282},
+{f:"manuals/echomap-uhd2-installatie.pdf",t:"ECHOMAP UHD2 5x/7x — Installatie-instructies",n:"8 p. Mounting, power cable (red +, black −, 3 A fuse), transducer connection, specifications.",b:1245647}];
+const fmt=b=>(b/1048576).toFixed(1)+" MB";
+async function has(u){try{return !!(await (await caches.open(RC)).match(new URL(u,base).href))}catch(e){return false}}
+async function render(){let h="";for(const m of M){const off=await has(m.f);
+ h+=`<div class="rg"><div><a href="${m.f}" data-man="${m.f}" data-t="${m.t}">${m.t}</a><small>${fmt(m.b)} · ${off?"✓ saved offline":"online only"}<br>${m.n}</small></div><span style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${off?"":`<button class="btn" data-msave="${m.f}" type="button">Save offline</button>`}<a href="${m.f}" target="_blank" rel="noopener" style="font-size:13px">open as PDF ↗</a></span></div>`}
+ L.innerHTML=h}
+L.addEventListener("click",async e=>{const b=e.target.closest("[data-msave]");if(b){b.disabled=true;b.textContent="Saving…";try{const c=await caches.open(RC),r=await fetch(b.dataset.msave,{cache:"no-store"});if(!r.ok)throw 0;await c.put(new URL(b.dataset.msave,base).href,r)}catch(x){b.textContent="Failed";return}render();return}
+ const a=e.target.closest("a[data-man]");if(a&&window.smOpenPdf){e.preventDefault();window.smOpenPdf(a.dataset.man,a.dataset.t).then(render)}});
+render()})();
+</script>
+</body></html>
